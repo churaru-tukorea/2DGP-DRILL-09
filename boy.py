@@ -2,7 +2,7 @@ from pico2d import load_image, get_time
 from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
 
 from state_machine import StateMachine
-
+import game_world
 
 def space_down(e): # e is space down ?
     return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_SPACE
@@ -25,7 +25,21 @@ def left_up(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 
 
+class Ball:
+    image = None
 
+    def __init__(self, x = 400, y = 300, velocity = 1):
+        if not Ball.image:
+            Ball.image = load_image('ball21x21.png')
+        self.x, self.y, self.velocity = x,y,velocity
+
+    def draw(self):
+        self.image.draw(self.x, self.y)
+
+    def update(self):
+        self.x+=self.velocity
+        if self.x < 25 or self.x > 800 - 25:
+            game_world.remove_object(self)
 
 
 
@@ -38,9 +52,9 @@ class Idle:
         self.boy.wait_time = get_time()
         self.boy.dir = 0
 
-
     def exit(self, e):
-        pass
+        if space_down(e):
+            self.boy.fire_ball()
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
@@ -91,7 +105,8 @@ class Run:
             self.boy.dir = self.boy.face_dir = -1
 
     def exit(self, e):
-        pass
+        if space_down(e):
+            self.boy.fire_ball()
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
@@ -111,7 +126,7 @@ class Run:
 
 class Boy:
     def __init__(self):
-        self.x, self.y = 400, 90
+        self.x, self.y = 400, 0
         self.frame = 0
         self.face_dir = 1
         self.dir = 0
@@ -124,13 +139,21 @@ class Boy:
             self.IDLE,
             {
                 self.SLEEP : {space_down: self.IDLE},
-                self.IDLE : {time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, right_up: self.RUN, left_up: self.RUN},
-                self.RUN : {right_up: self.IDLE, left_up: self.IDLE, right_down: self.IDLE, left_down: self.IDLE}
+                self.IDLE : {space_down: self.IDLE, time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, right_up: self.RUN, left_up: self.RUN},
+                self.RUN : {space_down: self.RUN,right_up: self.IDLE, left_up: self.IDLE, right_down: self.IDLE, left_down: self.IDLE}
             }
         )
 
     def update(self):
         self.state_machine.update()
+
+    def fire_ball(self):
+        if self.face_dir == -1:
+            print('FIRE BALL TO LEFT')
+        elif self.face_dir == 1:
+            print('FIRE BALL TO RIGHT')
+        ball = Ball(self.x, self.y, self.face_dir * 10)
+        game_world.add_object(ball,1)
 
     def handle_event(self, event):
         self.state_machine.handle_state_event(('INPUT', event))
