@@ -58,7 +58,7 @@ class Idle:
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        if get_time() - self.boy.wait_time > 3:
+        if get_time() - self.boy.wait_time > 60:
             self.boy.state_machine.handle_state_event(('TIMEOUT', None))
 
     def draw(self):
@@ -126,7 +126,7 @@ class Run:
 
 class Boy:
     def __init__(self):
-        self.x, self.y = 400, 60
+        self.x, self.y = 400, 70
         self.frame = 0
         self.face_dir = 1
         self.dir = 0

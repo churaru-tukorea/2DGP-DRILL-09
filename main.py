@@ -25,7 +25,7 @@ def reset_world():
     boy = Boy()
     game_world.add_object(boy,1)
 
-    grass = Grass(400,90)
+    grass = Grass(400,60)
     game_world.add_object(grass,0)
 
     grass = Grass(400,30)
